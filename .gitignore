@@ -1,0 +1,88 @@
+# Archivos sensibles y secretos
+service-account.json
+service-account-faceticket.json
+service-account-*.json
+*service-account*.json
+services/
+k8s/secret-neon.yaml
+k8s/*.secret.yaml
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+!env.production.example
+!.env.local.example
+!.env.production.example
+
+# Composes de producción con datos sensibles
+docker-compose.prod.yaml
+docker-compose.production.yml
+docker-compose.prod.yml
+docker-compose.override.yml
+!docker-compose.example.yaml
+
+respuestas.md
+
+# Python
+__pycache__/
+.mypy_cache/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporal
+*.tmp
+*.bak
+
+app/dataset/*
+
+# Modelos pesados / artefactos ML
+*.pkl
+*.h5
+*.pt
+*.pth

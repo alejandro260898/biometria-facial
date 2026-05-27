@@ -1,0 +1,302 @@
+{
+  "ejemplos_respuestas_biometricas": {
+    "descripcion": "Ejemplos de respuestas de endpoints biométricos ANTES y DESPUÉS de la instrumentación con métricas",
+    
+    "registro_v2": {
+      "antes": {
+        "endpoint": "POST /api/biometria/facial/registrar_v2",
+        "request": {
+          "fotos": ["archivo1.jpg", "archivo2.jpg"],
+          "id": 123,
+          "usuario": 456,
+          "nombre": "Juan Pérez"
+        },
+        "response": {
+          "mensaje": "Registro exitoso (v2)",
+          "total_embeddings_validados": 2,
+          "errores": []
+        }
+      },
+      
+      "despues": {
+        "endpoint": "POST /api/biometria/facial/registrar_v2",
+        "request": {
+          "fotos": ["archivo1.jpg", "archivo2.jpg"],
+          "id": 123,
+          "usuario": 456,
+          "nombre": "Juan Pérez",
+          "client_id": "mobile_app_v1.2",
+          "device_model": "iPhone 14",
+          "app_version": "1.2.3"
+        },
+        "response": {
+          "mensaje": "Registro exitoso (v2)",
+          "total_embeddings_validados": 2,
+          "errores": [],
+          "correlation_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+          "faces_detected": 2,
+          "faces_processed": 2,
+          "embeddings_created": 2,
+          "quality_scores": [0.85, 0.92],
+          "enrollment_status": "success"
+        }
+      }
+    },
+    
+    "identificar_v2_exito": {
+      "antes": {
+        "endpoint": "POST /api/biometria/facial/identificar_v2",
+        "request": {
+          "foto": "foto_usuario.jpg",
+          "umbral": 0.80
+        },
+        "response": {
+          "mensaje": "Bienvenid@ Juan Pérez",
+          "id": 123,
+          "nombre": "Juan Pérez",
+          "usuario": 456,
+          "similitud": 0.87,
+          "delta": 0.15
+        }
+      },
+      
+      "despues": {
+        "endpoint": "POST /api/biometria/facial/identificar_v2",
+        "request": {
+          "foto": "foto_usuario.jpg",
+          "umbral": 0.80,
+          "client_id": "mobile_app_v1.2",
+          "device_model": "iPhone 14",
+          "app_version": "1.2.3"
+        },
+        "response": {
+          "mensaje": "Bienvenid@ Juan Pérez",
+          "id": 123,
+          "nombre": "Juan Pérez",
+          "usuario": 456,
+          "similitud": 0.87,
+          "delta": 0.15,
+          "correlation_id": "f47ac10b-58cc-4372-a567-0e02b2c3d480",
+          "score_raw": 0.87,
+          "acceptance_percent": 87.0,
+          "threshold_used": 0.80,
+          "decision": "accept",
+          "score_margin": 0.15,
+          "explain_short": "Top1 supera umbral por 0.070 margen",
+          "top1_score_raw": 0.87,
+          "top2_score_raw": 0.72,
+          "faces_detected": 1,
+          "gallery_size": 150,
+          "user_id": 123,
+          "user_nombre": "Juan Pérez",
+          "acceptance_disclaimer": "No es probabilidad calibrada; es un indicador para comparación rápida durante pilotos. Se calibrará después con datos etiquetados."
+        }
+      }
+    },
+    
+    "identificar_v2_rechazo": {
+      "antes": {
+        "endpoint": "POST /api/biometria/facial/identificar_v2",
+        "request": {
+          "foto": "foto_desconocido.jpg",
+          "umbral": 0.80
+        },
+        "response": {
+          "mensaje": "Rostro no reconocido",
+          "similitud_max": 0.65,
+          "delta": 0.12
+        }
+      },
+      
+      "despues": {
+        "endpoint": "POST /api/biometria/facial/identificar_v2",
+        "request": {
+          "foto": "foto_desconocido.jpg",
+          "umbral": 0.80,
+          "client_id": "mobile_app_v1.2"
+        },
+        "response": {
+          "mensaje": "Rostro no reconocido",
+          "similitud_max": 0.65,
+          "delta": 0.12,
+          "correlation_id": "f47ac10b-58cc-4372-a567-0e02b2c3d481",
+          "score_raw": 0.65,
+          "acceptance_percent": 65.0,
+          "threshold_used": 0.80,
+          "decision": "reject",
+          "score_margin": 0.12,
+          "explain_short": "Top1 no supera umbral por 0.150 diferencia",
+          "top1_score_raw": 0.65,
+          "top2_score_raw": 0.53,
+          "faces_detected": 1,
+          "gallery_size": 150,
+          "acceptance_disclaimer": "No es probabilidad calibrada; es un indicador para comparación rápida durante pilotos. Se calibrará después con datos etiquetados."
+        }
+      }
+    },
+    
+    "nuevos_endpoints_metricas": {
+      "configuracion": {
+        "endpoint": "GET /api/metrics/config",
+        "response": {
+          "threshold_identify": 0.80,
+          "delta_min": 0.04,
+          "detector_backend": "retinaface",
+          "model_name": "ArcFace",
+          "distance_metric": "cosine",
+          "max_workers": 4,
+          "biometria_v2_enabled": true,
+          "metrics_enabled": true,
+          "dashboard_enabled": true,
+          "profiles": {
+            "acceso": {
+              "detector": "retinaface",
+              "min_face": 160,
+              "blur_limit": 60,
+              "quality_min": 0.50
+            },
+            "registro": {
+              "detector": "yunet",
+              "min_face": 140,
+              "blur_limit": 40,
+              "quality_min": 0.30
+            }
+          }
+        }
+      },
+      
+      "resumen_kpis": {
+        "endpoint": "GET /api/metrics/summary?window=24h",
+        "response": {
+          "window": "24h",
+          "period": {
+            "start": "2024-01-15T00:00:00",
+            "end": "2024-01-16T00:00:00"
+          },
+          "kpis": {
+            "total_events": 1250,
+            "registros": 45,
+            "identificaciones": 1205,
+            "success_rate_percent": 89.5,
+            "far_percent": 10.5,
+            "frr_percent": 0.0,
+            "avg_latency_ms": 850.5,
+            "avg_score": 0.782
+          },
+          "latency_stats": {
+            "avg_ms": 850.5,
+            "min_ms": 120,
+            "max_ms": 3200
+          },
+          "decisions": {
+            "accepts": 1078,
+            "rejects": 127,
+            "accept_rate": 89.46
+          },
+          "sessions": {
+            "unique_sessions": 890,
+            "avg_events_per_session": 1.4
+          }
+        }
+      },
+      
+      "datos_crudos": {
+        "endpoint": "GET /api/metrics/raw?limit=10&event_type=identificar",
+        "response": {
+          "events": [
+            {
+              "id": 12345,
+              "timestamp": "2024-01-15T14:30:25.123Z",
+              "event_type": "identificar",
+              "correlation_id": "f47ac10b-58cc-4372-a567-0e02b2c3d480",
+              "client_id": "mobile_app_v1.2",
+              "device_model": "iPhone 14",
+              "app_version": "1.2.3",
+              "payload": {
+                "top1_score_raw": 0.87,
+                "top2_score_raw": 0.72,
+                "score_margin": 0.15,
+                "threshold_used": 0.80,
+                "decision": "accept",
+                "latency_ms_total": 750,
+                "gallery_size": 150,
+                "faces_detected": 1,
+                "acceptance_percent": 87.0
+              }
+            }
+          ],
+          "pagination": {
+            "limit": 10,
+            "offset": 0,
+            "count": 10,
+            "has_more": true
+          }
+        }
+      }
+    },
+    
+    "dashboard": {
+      "endpoint": "GET /api/dashboard",
+      "descripcion": "Dashboard HTML visual con Chart.js",
+      "caracteristicas": [
+        "KPIs en tarjetas (éxito, FAR, FRR, latencia, volumen)",
+        "Gráfica de eventos por tipo (doughnut)",
+        "Gráfica de latencia (barras)",
+        "Histograma de distribución de scores",
+        "Filtros por tiempo y tipo de evento",
+        "Auto-actualización cada 30 segundos",
+        "Diseño responsive y claro"
+      ]
+    },
+    
+    "campos_nuevos_explicacion": {
+      "score_raw": {
+        "descripcion": "Valor original del backend (similitud o distancia)",
+        "tipo": "float",
+        "rango": "0.0 - 1.0 para similitud coseno",
+        "ejemplo": 0.87
+      },
+      
+      "acceptance_percent": {
+        "descripcion": "Porcentaje normalizado para comparación rápida",
+        "tipo": "float",
+        "rango": "0.0 - 100.0",
+        "calculo": "score_raw * 100 (para similitud)",
+        "ejemplo": 87.0,
+        "disclaimer": "No es probabilidad calibrada"
+      },
+      
+      "threshold_used": {
+        "descripcion": "Umbral utilizado para la decisión",
+        "tipo": "float",
+        "ejemplo": 0.80
+      },
+      
+      "decision": {
+        "descripcion": "Decisión final del sistema",
+        "tipo": "string",
+        "valores": ["accept", "reject"],
+        "ejemplo": "accept"
+      },
+      
+      "score_margin": {
+        "descripcion": "Margen entre top1 y top2 (solo identificación)",
+        "tipo": "float",
+        "ejemplo": 0.15
+      },
+      
+      "explain_short": {
+        "descripcion": "Explicación breve de la decisión",
+        "tipo": "string",
+        "ejemplo": "Top1 supera umbral por 0.070 margen"
+      },
+      
+      "correlation_id": {
+        "descripcion": "ID único para trazar eventos de punta a punta",
+        "tipo": "string",
+        "formato": "UUID v4",
+        "ejemplo": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+      }
+    }
+  }
+}

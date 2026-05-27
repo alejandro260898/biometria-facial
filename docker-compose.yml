@@ -1,0 +1,23 @@
+services:
+  api-ek-biometria-facial:
+    container_name: biometria-facial
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Variable de entorno para Firebase
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/service-account.json
+      # Ruta al JSON de cuenta de servicio de Google Play (endpoint versión en tiendas)
+      # El archivo services/ está en .gitignore; montar en producción vía secret/volumen
+      - GOOGLE_APPLICATION_CREDENTIALS_PLAY=/app/services/check_version_recommend.json
+      # Las demás variables se cargan desde .env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: always
+    volumes:
+      - ./:/app
+      # ⚠️ IMPORTANTE: Monta el service-account para que se actualice sin rebuild
+      - ./service-account.json:/app/service-account.json:ro  # :ro = read-only

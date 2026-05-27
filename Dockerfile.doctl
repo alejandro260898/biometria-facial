@@ -1,0 +1,17 @@
+FROM debian:bullseye-slim
+
+# Instalar curl, tar, ca-certificates y kubectl
+RUN apt-get update && apt-get install -y \
+    curl \
+    tar \
+    ca-certificates \
+    gnupg \
+    apt-transport-https && \
+    curl -sLO https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl && \
+    install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl && \
+    curl -sL https://github.com/digitalocean/doctl/releases/download/v1.101.0/doctl-1.101.0-linux-amd64.tar.gz \
+    | tar -xz && mv doctl /usr/local/bin && chmod +x /usr/local/bin/doctl && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* kubectl
+
+# Establecer comando por defecto (opcional)
+ENTRYPOINT ["/bin/sh"]

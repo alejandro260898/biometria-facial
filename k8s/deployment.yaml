@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biometria-facial-deployment
+  namespace: default
+  labels:
+    app: biometria-facial
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: biometria-facial
+  template:
+    metadata:
+      labels:
+        app: biometria-facial
+      annotations:
+        evento-id: "base"
+    spec:
+      serviceAccountName: highpower-reader
+      containers:
+        - name: api-biometria
+          image: alex2698/ek-biometria-facial:v1.8.2603091-kubectl
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "1"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+          env:
+            - name: WORKERS
+              value: "2"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: biometria-neon-credentials
+                  key: DATABASE_URL
+            - name: DIGITALOCEAN_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: digitalocean-credentials
+                  key: DIGITALOCEAN_ACCESS_TOKEN
+            - name: CLUSTER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: digitalocean-credentials
+                  key: CLUSTER_ID
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10

@@ -1,0 +1,28 @@
+fastapi[standard]
+uvicorn==0.34.0
+deepface==0.0.93
+pillow==10.2.0
+#opencv-python==4.11.0.86
+numpy==1.26.4
+python-multipart==0.0.20
+tf-keras
+scikit-learn==1.2.2
+httpx==0.27.0
+asyncpg>=0.29.0
+PyYAML>=6.0
+kubernetes==30.1.0
+pydo>=0.1.0
+firebase-admin==6.5.0
+google-api-python-client==2.108.0
+# faiss-cpu==1.7.1
+
+requests==2.31.0
+torch==2.0.1
+torchvision==0.15.2
+facenet-pytorch==2.5.3
+
+# opcional útil (descargas/reintentos)
+tqdm==4.66.1
+
+opencv-python==4.8.1.78
+ultralytics==8.1.0

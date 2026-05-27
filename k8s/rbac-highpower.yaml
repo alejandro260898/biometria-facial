@@ -1,0 +1,136 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"rbac.authorization.k8s.io/v1","kind":"ClusterRole","metadata":{"annotations":{},"name":"highpower-reader"},"rules":[{"apiGroups":[""],"resources":["nodes","pods","services","endpoints"],"verbs":["get","list","watch"]},{"apiGroups":["apps"],"resources":["deployments","replicasets"],"verbs":["get","list","watch"]},{"apiGroups":["discovery.k8s.io"],"resources":["endpointslices"],"verbs":["get","list","watch"]}]}
+  creationTimestamp: "2025-08-21T21:47:57Z"
+  name: highpower-reader
+  resourceVersion: "17533972"
+  uid: fa5fc6f3-9b60-45b0-86f3-a7795032ef84
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - nodes
+  - pods
+  - services
+  - endpoints
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - deployments
+  - replicasets
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - discovery.k8s.io
+  resources:
+  - endpointslices
+  verbs:
+  - get
+  - list
+  - watch
+alex@Alejandro:~/ek-biometria-facial/k8s$ cat rbac-highpower.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: highpower-runner
+  namespace: kube-system
+---
+# ClusterRole para nodos
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: highpower-cluster
+rules:
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get","list","watch","patch","update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: highpower-cluster-binding
+subjects:
+- kind: ServiceAccount
+  name: highpower-runner
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: highpower-cluster
+---
+# Jobs/CronJobs en kube-system
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: highpower-cron-manager
+  namespace: kube-system
+rules:
+- apiGroups: ["batch"]
+  resources: ["jobs","cronjobs"]
+  verbs: ["create","get","list","watch","patch","update","delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: highpower-cron-manager-binding
+  namespace: kube-system
+subjects:
+- kind: ServiceAccount
+  name: highpower-runner
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: highpower-cron-manager
+---
+# Permisos en default para ConfigMaps, Deployments, Pods
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: highpower-app-manager
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["configmaps","pods"]
+  verbs: ["create","get","list","watch","patch","update","delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get","list","watch","patch","update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: highpower-app-manager-binding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: highpower-runner
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: highpower-app-manager
+
+# Da permisos a la API (SA en 'default') para crear Jobs/CronJobs en kube-system
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: highpower-cron-manager-binding-reader
+  namespace: kube-system
+subjects:
+- kind: ServiceAccount
+  name: highpower-reader          # <-- el SA de TU API (ajusta si es otro)
+  namespace: default              # <-- namespace del SA de tu API
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: highpower-cron-manager    # Role ya creado en kube-system (permite jobs/cronjobs)

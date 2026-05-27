@@ -1,0 +1,15 @@
+{
+  "name": "ek-biometria-facial",
+  "version": "1.0.0",
+  "description": "Esta API permite realizar reconocimiento facial, registro de usuarios mediante embeddings, identificación de rostros y gestión de nodos de alto rendimiento para picos de carga a través de cronjobs.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

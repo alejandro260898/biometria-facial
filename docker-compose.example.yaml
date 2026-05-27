@@ -1,0 +1,21 @@
+services:
+  ek-api-biometria-facial:
+    image: alex2698/ek-biometria-facial:v1.0.0
+    container_name: biometria-facial
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS_PLAY=/app/services/check_version_recommend.json
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/service-account.json
+    volumes:
+      - ./services/check_version_recommend.json:/app/services/check_version_recommend.json:ro
+      - ./service-account.json:/app/service-account.json:ro
+    restart: unless-stopped
+    networks:
+      - ek-api-biometria-facial-net
+
+networks:
+  ek-api-biometria-facial-net:
+    driver: bridge
